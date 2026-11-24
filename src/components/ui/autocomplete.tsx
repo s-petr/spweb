@@ -1,3 +1,5 @@
+import { Check, ChevronsUpDown } from 'lucide-react'
+import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -14,8 +16,6 @@ import {
 } from '@/components/ui/popover'
 import { normalizeSearchString } from '@/lib/datetime'
 import { cn } from '@/lib/shadcn'
-import { Check, ChevronsUpDown } from 'lucide-react'
-import * as React from 'react'
 
 interface Option<T> {
   value: T
@@ -59,7 +59,7 @@ export default function AutoComplete<T>({
           role='combobox'
           aria-expanded={open}
           className={cn(
-            'hover:bg-card h-10 w-full justify-between px-2 font-normal',
+            'h-10 w-full justify-between px-2 font-normal hover:bg-card',
             className
           )}>
           <span className='truncate'>{selectedLabel || placeholder}</span>

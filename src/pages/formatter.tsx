@@ -1,3 +1,16 @@
+import { getRouteApi } from '@tanstack/react-router'
+import { jsonrepair } from 'jsonrepair'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Light as SyntaxHighlighter } from 'react-syntax-highlighter'
+import css from 'react-syntax-highlighter/dist/esm/languages/hljs/css'
+import html from 'react-syntax-highlighter/dist/esm/languages/hljs/htmlbars'
+import js from 'react-syntax-highlighter/dist/esm/languages/hljs/javascript'
+import json from 'react-syntax-highlighter/dist/esm/languages/hljs/json'
+import php from 'react-syntax-highlighter/dist/esm/languages/hljs/php'
+import ts from 'react-syntax-highlighter/dist/esm/languages/hljs/typescript'
+import xml from 'react-syntax-highlighter/dist/esm/languages/hljs/xml'
+import yaml from 'react-syntax-highlighter/dist/esm/languages/hljs/yaml'
+import theme from 'react-syntax-highlighter/dist/esm/styles/hljs/stackoverflow-light'
 import InputTypeIndicator from '@/components/formatter/input-type-indicator'
 import CopyButton from '@/components/shared/copy-button'
 import { Button } from '@/components/ui/button'
@@ -24,19 +37,6 @@ import { parseWithPrettier } from '@/lib/prettier'
 import { cn } from '@/lib/shadcn'
 import { parseUrl } from '@/lib/url-parser'
 import { parseXml } from '@/lib/xml-parser'
-import { getRouteApi } from '@tanstack/react-router'
-import { jsonrepair } from 'jsonrepair'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Light as SyntaxHighlighter } from 'react-syntax-highlighter'
-import css from 'react-syntax-highlighter/dist/esm/languages/hljs/css'
-import html from 'react-syntax-highlighter/dist/esm/languages/hljs/htmlbars'
-import js from 'react-syntax-highlighter/dist/esm/languages/hljs/javascript'
-import json from 'react-syntax-highlighter/dist/esm/languages/hljs/json'
-import php from 'react-syntax-highlighter/dist/esm/languages/hljs/php'
-import ts from 'react-syntax-highlighter/dist/esm/languages/hljs/typescript'
-import xml from 'react-syntax-highlighter/dist/esm/languages/hljs/xml'
-import yaml from 'react-syntax-highlighter/dist/esm/languages/hljs/yaml'
-import theme from 'react-syntax-highlighter/dist/esm/styles/hljs/stackoverflow-light'
 
 SyntaxHighlighter.registerLanguage('json', json)
 SyntaxHighlighter.registerLanguage('yaml', yaml)
@@ -302,7 +302,7 @@ export default function Formatter() {
   }
 
   return (
-    <Card className='from-muted/75 to-card size-full space-y-0 border-none bg-linear-to-b p-2'>
+    <Card className='size-full space-y-0 border-none bg-linear-to-b from-muted/75 to-card p-2'>
       <CardHeader className='flex h-fit justify-between gap-x-4 p-2 md:flex-row md:items-center'>
         <div className='flex flex-col gap-y-1'>
           <CardTitle>Universal Code Formatter</CardTitle>
@@ -320,7 +320,7 @@ export default function Formatter() {
                   'text-right text-xs',
                   ['failed', 'formatting'].includes(status) ||
                     inputDataType === 'ai'
-                    ? 'text-muted-foreground cursor-auto select-none'
+                    ? 'cursor-auto text-muted-foreground select-none'
                     : 'cursor-pointer'
                 )}
                 htmlFor='cleanup-string'>
@@ -346,7 +346,7 @@ export default function Formatter() {
                   'text-right text-xs',
                   ['failed', 'formatting'].includes(status) ||
                     inputDataType === 'ai'
-                    ? 'text-muted-foreground cursor-auto select-none'
+                    ? 'cursor-auto text-muted-foreground select-none'
                     : 'cursor-pointer'
                 )}
                 htmlFor='convert-to-json'>
@@ -373,7 +373,7 @@ export default function Formatter() {
       <CardContent className='grid h-dvh grid-cols-1 gap-4 px-2 py-0 md:h-[85%] md:grid-cols-2'>
         <div className='relative'>
           <InputTypeIndicator
-            className='bg-background absolute top-4 right-6 size-6 rounded-md saturate-50'
+            className='absolute top-4 right-6 size-6 rounded-md bg-background saturate-50'
             inputDataType={inputDataType}
             inputIsEmpty={!!input.length}
             inputDataTypeOverride={inputDataTypeOverride}
@@ -408,7 +408,7 @@ export default function Formatter() {
 
           {showAiButton && (
             <div className='absolute top-1/2 z-20 flex w-full -translate-y-1/2 flex-col items-center gap-2'>
-              <p className='text-muted-foreground w-1/2 text-center text-xs select-none'>
+              <p className='w-1/2 text-center text-xs text-muted-foreground select-none'>
                 {inputDataTypeOverride &&
                   inputDataTypeOverride !== 'ai' &&
                   `Could not parse the data as ${getInputDataTypeLabel(inputDataTypeOverride, 'data')}. `}
@@ -426,16 +426,16 @@ export default function Formatter() {
           )}
 
           {showLoadingSpinner && (
-            <div className='bg-card absolute top-1/2 left-1/2 z-20 flex h-8 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-md p-2'>
+            <div className='absolute top-1/2 left-1/2 z-20 flex h-8 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-1 rounded-md bg-card p-2'>
               <Spinner className='text-muted-foreground' />
-              <p className='text-muted-foreground text-center text-xs select-none'>
+              <p className='text-center text-xs text-muted-foreground select-none'>
                 Formatting...
               </p>
             </div>
           )}
 
           <SyntaxHighlighter
-            className='bg-background absolute size-full overflow-y-auto rounded-md border text-xs break-all whitespace-pre-wrap'
+            className='absolute size-full overflow-y-auto rounded-md border bg-background text-xs break-all whitespace-pre-wrap'
             language={getMarkupHighlighter()}
             wrapLongLines={true}
             style={theme}>

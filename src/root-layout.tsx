@@ -1,5 +1,5 @@
-import Navigation from '@/components/navigation/navigation'
 import { Outlet } from '@tanstack/react-router'
+import Navigation from '@/components/navigation/navigation'
 import Footer from './components/footer/footer'
 
 export default function RootLayout() {

@@ -1,7 +1,7 @@
-import { cn } from '@/lib/shadcn'
 import * as NavigationMenuPrimitive from '@radix-ui/react-navigation-menu'
 import { cva } from 'class-variance-authority'
 import * as React from 'react'
+import { cn } from '@/lib/shadcn'
 
 const NavigationMenu = ({
   className,
@@ -72,7 +72,7 @@ const NavigationMenuViewport = ({
   <div className={cn('absolute top-full right-0 flex justify-center')}>
     <NavigationMenuPrimitive.Viewport
       className={cn(
-        'origin-top-center bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 relative mt-1.5 h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden rounded-md border shadow-lg md:w-(--radix-navigation-menu-viewport-width)',
+        'origin-top-center data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 relative mt-1.5 h-(--radix-navigation-menu-viewport-height) w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-lg md:w-(--radix-navigation-menu-viewport-width)',
         className
       )}
       {...props}
@@ -90,7 +90,7 @@ const NavigationMenuIndicator = ({
       className
     )}
     {...props}>
-    <div className='bg-border relative top-[60%] size-2 rotate-45 rounded-tl-sm shadow-md' />
+    <div className='relative top-[60%] size-2 rotate-45 rounded-tl-sm bg-border shadow-md' />
   </NavigationMenuPrimitive.Indicator>
 )
 
@@ -102,6 +102,6 @@ export {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-  NavigationMenuViewport
+  NavigationMenuViewport,
+  navigationMenuTriggerStyle
 }

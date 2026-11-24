@@ -1,3 +1,4 @@
+import { type PropsWithChildren } from 'react'
 import ExternalLink from '@/components/shared/external-link'
 import {
   Card,
@@ -6,7 +7,6 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/ui/card'
-import { PropsWithChildren } from 'react'
 
 function Section({
   children,
@@ -16,7 +16,7 @@ function Section({
 }>) {
   return (
     <section className='flex flex-col gap-4'>
-      <h3 className='text-card-foreground text-center text-base uppercase'>
+      <h3 className='text-center text-base text-card-foreground uppercase'>
         {title}
       </h3>
       {children}
@@ -30,8 +30,8 @@ function Paragraph({ children }: PropsWithChildren) {
 
 export default function Learning() {
   return (
-    <Card className='from-muted/75 to-card border-none bg-linear-to-b px-4'>
-      <CardHeader className='mx-auto flex max-w-[800px] flex-col items-center justify-between gap-2 px-0 py-8'>
+    <Card className='border-none bg-linear-to-b from-muted/75 to-card px-4'>
+      <CardHeader className='mx-auto flex max-w-200 flex-col items-center justify-between gap-2 px-0 py-8'>
         <CardTitle>Learning Resources</CardTitle>
         <CardDescription className='text-justify text-sm'>
           This is a collection of courses and tutorials for learning web
@@ -40,7 +40,7 @@ export default function Learning() {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className='text-muted-foreground mx-auto flex max-w-[800px] flex-col items-center gap-y-8 px-0'>
+      <CardContent className='mx-auto flex max-w-200 flex-col items-center gap-y-8 px-0 text-muted-foreground'>
         <Section title='HTML and CSS'>
           <Paragraph>
             <ExternalLink href='https://www.udemy.com/course/html-and-css-bootcamp'>

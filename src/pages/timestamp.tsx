@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import InputsPair from '@/components/timestamp/inputs-pair'
 import TimestampDiff from '@/components/timestamp/timestamp-diff'
 import TimezoneDisplay from '@/components/timestamp/timezone-display'
@@ -9,7 +10,6 @@ import {
   CardTitle
 } from '@/components/ui/card'
 import { parseDateTime } from '@/lib/datetime'
-import { useEffect, useState } from 'react'
 
 export default function TimestampTool() {
   const [inputStart, setInputStart] = useState('')
@@ -69,18 +69,18 @@ export default function TimestampTool() {
           : fallbackValue
 
   return (
-    <Card className='from-muted/75 to-card border-none bg-linear-to-b px-4'>
-      <CardHeader className='mx-auto flex max-w-[800px] flex-col justify-between gap-y-1 px-0'>
+    <Card className='border-none bg-linear-to-b from-muted/75 to-card px-4'>
+      <CardHeader className='mx-auto flex max-w-200 flex-col justify-between gap-y-1 px-0'>
         <CardTitle>Timestamp Tool</CardTitle>
         <CardDescription className='text-sm'>
           Convert and compare dates, timezones and Unix timestamps.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className='mx-auto flex max-w-[800px] flex-col gap-y-4 px-0'>
+      <CardContent className='mx-auto flex max-w-200 flex-col gap-y-4 px-0'>
         <div className='hidden justify-between md:flex'>
-          <h3 className='text-card-foreground text-base uppercase'>Start</h3>
-          <h3 className='text-card-foreground text-base uppercase'>End</h3>
+          <h3 className='text-base text-card-foreground uppercase'>Start</h3>
+          <h3 className='text-base text-card-foreground uppercase'>End</h3>
         </div>
 
         <InputsPair

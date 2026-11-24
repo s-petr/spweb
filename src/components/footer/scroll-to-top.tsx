@@ -1,11 +1,11 @@
+import { CircleChevronUpIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'
-import { CircleChevronUpIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { Button } from '../ui/button'
 
 export default function ScrollToTopButton() {
@@ -34,7 +34,7 @@ export default function ScrollToTopButton() {
             <TooltipTrigger asChild>
               <Button
                 variant='link'
-                className='text-muted-foreground mx-auto mb-2 size-8 cursor-pointer items-center gap-1 rounded-full p-0 transition-all ease-in-out hover:scale-105 hover:no-underline active:scale-100'
+                className='mx-auto mb-2 size-8 cursor-pointer items-center gap-1 rounded-full p-0 text-muted-foreground transition-all ease-in-out hover:scale-105 hover:no-underline active:scale-100'
                 disabled={!showButton}
                 onClick={scrollToTop}>
                 <CircleChevronUpIcon size={32} />

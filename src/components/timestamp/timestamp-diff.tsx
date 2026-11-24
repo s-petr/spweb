@@ -52,7 +52,7 @@ export default function TimestampDiff({
             <Label htmlFor='delta-years'>Years</Label>
             <Input
               readOnly
-              className='bg-primary-foreground/25 rounded-r-none text-center'
+              className='rounded-r-none bg-primary-foreground/25 text-center'
               type='text'
               id='delta-years'
               value={diffs[0]}
@@ -63,7 +63,7 @@ export default function TimestampDiff({
             <Label htmlFor='delta-months'>Months</Label>
             <Input
               readOnly
-              className='bg-primary-foreground/25 rounded-none text-center'
+              className='rounded-none bg-primary-foreground/25 text-center'
               type='text'
               id='delta-months'
               value={diffs[1]}
@@ -74,7 +74,7 @@ export default function TimestampDiff({
             <Label htmlFor='delta-days'>Days</Label>
             <Input
               readOnly
-              className='bg-primary-foreground/25 rounded-l-none text-center md:rounded-r-none'
+              className='rounded-l-none bg-primary-foreground/25 text-center md:rounded-r-none'
               type='text'
               id='delta-days'
               value={diffs[2]}
@@ -87,7 +87,7 @@ export default function TimestampDiff({
             <Label htmlFor='delta-hours'>Hrs</Label>
             <Input
               readOnly
-              className='bg-primary-foreground/25 rounded-r-none text-center md:rounded-l-none'
+              className='rounded-r-none bg-primary-foreground/25 text-center md:rounded-l-none'
               type='text'
               id='delta-hours'
               value={diffs[3]}
@@ -98,7 +98,7 @@ export default function TimestampDiff({
             <Label htmlFor='delta-minutes'>Mins</Label>
             <Input
               readOnly
-              className='bg-primary-foreground/25 rounded-none text-center'
+              className='rounded-none bg-primary-foreground/25 text-center'
               type='text'
               id='delta-minutes'
               value={diffs[4]}
@@ -109,7 +109,7 @@ export default function TimestampDiff({
             <Label htmlFor='delta-seconds'>Secs</Label>
             <Input
               readOnly
-              className='bg-primary-foreground/25 rounded-none text-center'
+              className='rounded-none bg-primary-foreground/25 text-center'
               type='text'
               id='delta-seconds'
               value={diffs[5]}
@@ -120,7 +120,7 @@ export default function TimestampDiff({
             <Label htmlFor='delta-milliseconds'>Ms</Label>
             <Input
               readOnly
-              className='bg-primary-foreground/25 rounded-l-none text-center'
+              className='rounded-l-none bg-primary-foreground/25 text-center'
               type='text'
               id='delta-milliseconds'
               value={diffs[6]}

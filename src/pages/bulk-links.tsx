@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import CopyButton from '@/components/shared/copy-button'
 import {
   Card,
@@ -10,7 +11,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { getCities } from '@/lib/cities'
-import { useState } from 'react'
 
 const escapedNewLineToLineBreakTag = (input: string) =>
   input
@@ -54,26 +54,26 @@ export default function BulkLinks() {
 
   const fieldsAreValid = Boolean(
     input.length &&
-    !['', '/', '//'].includes(inputSeparator) &&
-    urlTemplate.length &&
-    labelTemplate.length
+      !['', '/', '//'].includes(inputSeparator) &&
+      urlTemplate.length &&
+      labelTemplate.length
   )
 
   return (
-    <Card className='from-muted/75 to-card border-none bg-linear-to-b px-4'>
-      <CardHeader className='mx-auto flex max-w-[800px] flex-col justify-between gap-y-1 px-0'>
+    <Card className='border-none bg-linear-to-b from-muted/75 to-card px-4'>
+      <CardHeader className='mx-auto flex max-w-200 flex-col justify-between gap-y-1 px-0'>
         <CardTitle>Bulk Link Builder</CardTitle>
         <CardDescription className='text-justify text-sm'>
           Split a block of text into a list using a separator string or regular
           expression. Output a list of hyperlinks by following a template. The
           placeholder for the index of each item (starts with 1) is{' '}
-          <span className='text-card-foreground font-medium'>%i%</span> and the
+          <span className='font-medium text-card-foreground'>%i%</span> and the
           placeholder for the value is{' '}
-          <span className='text-card-foreground font-medium'>%v%</span>.
+          <span className='font-medium text-card-foreground'>%v%</span>.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className='mx-auto flex max-w-[800px] flex-col gap-y-8 px-0'>
+      <CardContent className='mx-auto flex max-w-200 flex-col gap-y-8 px-0'>
         <div className='space-y-1'>
           <Label htmlFor='input'>Data List</Label>
           <Textarea
@@ -136,7 +136,7 @@ export default function BulkLinks() {
               className='absolute top-4 right-6'
             />
           )}
-          <div className='border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring focus-visible:ring-offset-background max-h-96 min-h-32 overflow-y-auto rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-hidden'>
+          <div className='max-h-96 min-h-32 overflow-y-auto rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-hidden'>
             {fieldsAreValid &&
               splitInput(input).map((value, index) => (
                 <>

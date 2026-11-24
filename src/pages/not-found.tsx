@@ -1,3 +1,4 @@
+import { useRouter } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -6,12 +7,11 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/ui/card'
-import { useRouter } from '@tanstack/react-router'
 
 export default function NotFound() {
   const router = useRouter()
   return (
-    <Card className='from-muted/75 to-card size-full border-none bg-linear-to-b'>
+    <Card className='size-full border-none bg-linear-to-b from-muted/75 to-card'>
       <CardHeader className='mx-auto flex flex-col items-center justify-between gap-y-1'>
         <CardTitle>Something went wrong</CardTitle>
         <CardDescription className='text-sm'>

@@ -1,5 +1,5 @@
+import { type PropsWithChildren } from 'react'
 import { cn } from '@/lib/shadcn'
-import { PropsWithChildren } from 'react'
 
 export default function ExternalLink({
   children,
@@ -12,7 +12,7 @@ export default function ExternalLink({
   return (
     <a
       href={href}
-      className={cn('text-card-foreground font-medium', className)}
+      className={cn('font-medium text-card-foreground', className)}
       target='_blank'
       rel='noreferrer'>
       {children}

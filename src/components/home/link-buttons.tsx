@@ -1,3 +1,4 @@
+import { type PropsWithChildren } from 'react'
 import {
   Tooltip,
   TooltipContent,
@@ -5,7 +6,6 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/shadcn'
-import { PropsWithChildren } from 'react'
 import {
   CvIcon,
   EmailIcon,

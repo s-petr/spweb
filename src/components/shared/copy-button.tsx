@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Tooltip,
   TooltipContent,
@@ -5,7 +6,6 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { cn } from '@/lib/shadcn'
-import { useState } from 'react'
 
 function ClipBoardReady({ className }: { className: string }) {
   return (
@@ -74,7 +74,7 @@ export default function CopyButton({
         <Tooltip>
           <TooltipTrigger asChild>
             <div
-              className='bg-background rounded-md p-0.5'
+              className='rounded-md bg-background p-0.5'
               onClick={handleCopy}>
               {copied ? (
                 <ClipboardCopied className='size-5 cursor-default' />

@@ -1,10 +1,10 @@
+import { Label } from '@radix-ui/react-label'
+import { useState } from 'react'
 import {
   formatWithTimezone,
   lookupTimezoneData,
   type TimezoneData
 } from '@/lib/datetime'
-import { Label } from '@radix-ui/react-label'
-import { useState } from 'react'
 import { Input } from '../ui/input'
 import { TimezonePicker } from './timezone-picker'
 
@@ -39,7 +39,7 @@ export default function TimezoneDisplay({
         <Input
           readOnly
           aria-label={`Start Date - ${timezoneData.name} timezone`}
-          className='bg-primary-foreground/25 order-2 md:order-0 md:rounded-r-none'
+          className='order-2 bg-primary-foreground/25 md:order-0 md:rounded-r-none'
           type='text'
           value={
             dateTimeStart
@@ -48,14 +48,14 @@ export default function TimezoneDisplay({
           }
         />
         <TimezonePicker
-          className='bg-background focus:ring-ring focus:ring-offset-background order-1 focus:ring-2 md:order-0 md:rounded-none'
+          className='order-1 bg-background focus:ring-2 focus:ring-ring focus:ring-offset-background md:order-0 md:rounded-none'
           value={timezoneData}
           onChange={handleTimezoneChange}
         />
         <Input
           readOnly
           aria-label={`End Date - ${timezoneData.name} timezone`}
-          className='bg-primary-foreground/25 order-3 md:order-0 md:rounded-l-none md:text-right'
+          className='order-3 bg-primary-foreground/25 md:order-0 md:rounded-l-none md:text-right'
           type='text'
           value={
             dateTimeEnd
