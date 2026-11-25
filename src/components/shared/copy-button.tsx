@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   Tooltip,
@@ -49,24 +49,40 @@ export default function CopyButton({
   mode = 'text',
   className = ''
 }: {
-  output: string
+  output: string | (() => string)
   mode?: 'text' | 'html'
   className?: string
 }) {
-  const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState<
+    'ready' | 'copying' | 'copied' | 'failed'
+  >('ready')
+  const unavailable = status === 'copying' || status === 'copied'
 
-  const handleCopy = () => {
-    if (copied) return
+  useEffect(() => {
+    if (status !== 'copied') return
+    const timer = setTimeout(() => setStatus('ready'), 2000)
+    return () => clearTimeout(timer)
+  }, [status])
 
-    mode === 'text'
-      ? window.navigator.clipboard.writeText(output)
-      : window.navigator.clipboard.write([
-          new window.ClipboardItem({
-            'text/html': new Blob([output], { type: 'text/html' })
+  const handleCopy = async () => {
+    if (unavailable) return
+    setStatus('copying')
+    try {
+      const content = typeof output === 'function' ? output() : output
+      if (mode === 'text') {
+        await navigator.clipboard.writeText(content)
+      } else {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/plain': new Blob([content], { type: 'text/plain' }),
+            'text/html': new Blob([content], { type: 'text/html' })
           })
         ])
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+      }
+      setStatus('copied')
+    } catch {
+      setStatus('failed')
+    }
   }
 
   return (
@@ -74,21 +90,34 @@ export default function CopyButton({
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <div
-              className='rounded-md bg-background p-0.5'
+            <button
+              type='button'
+              aria-label='Copy to clipboard'
+              aria-disabled={unavailable}
+              className='cursor-pointer rounded-md bg-background p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-default'
               onClick={handleCopy}>
-              {copied ? (
-                <ClipboardCopied className='size-5 cursor-default' />
+              {status === 'copied' ? (
+                <ClipboardCopied className='size-5' />
               ) : (
-                <ClipBoardReady className='size-5 cursor-pointer' />
+                <ClipBoardReady className='size-5' />
               )}
-            </div>
+            </button>
           </TooltipTrigger>
           <TooltipContent className='px-1 py-0.5'>
             <p className='text-xs'>Copy to Clipboard</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
+      <span
+        role='status'
+        className={
+          status === 'failed'
+            ? 'absolute top-full right-0 rounded bg-background px-1 text-xs whitespace-nowrap'
+            : 'sr-only'
+        }>
+        {status === 'copied' && 'Copied to clipboard.'}
+        {status === 'failed' && 'Copy failed. Try again.'}
+      </span>
     </div>
   )
 }

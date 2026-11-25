@@ -22,19 +22,6 @@ const CardHeader = ({
   <div className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />
 )
 
-const CardTitle = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      'text-2xl leading-none font-semibold tracking-tight',
-      className
-    )}
-    {...props}
-  />
-)
-
 const CardDescription = ({
   className,
   ...props
@@ -56,4 +43,4 @@ const CardFooter = ({
   <div className={cn('flex items-center p-6 pt-0', className)} {...props} />
 )
 
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
+export { Card, CardContent, CardDescription, CardFooter, CardHeader }

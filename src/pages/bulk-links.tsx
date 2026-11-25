@@ -1,24 +1,20 @@
-import { useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 
 import CopyButton from '@/components/shared/copy-button'
+import PageHeading from '@/components/shared/page-heading'
 import {
   Card,
   CardContent,
   CardDescription,
-  CardHeader,
-  CardTitle
+  CardHeader
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { getCities } from '@/lib/cities'
 
-const escapedNewLineToLineBreakTag = (input: string) =>
-  input
-    .split('\\n')
-    .map((item, index) => (index === 0 ? item : [<br key={index} />, item]))
-
 export default function BulkLinks() {
+  const previewRef = useRef<HTMLDivElement>(null)
   const [input, setInput] = useState(() => getCities(10))
   const [inputSeparator, setInputSeparator] = useState(',')
   const [outputSeparator, setOutputSeparator] = useState('\\n')
@@ -28,7 +24,9 @@ export default function BulkLinks() {
   )
 
   const applyTemplate = (templateText: string, value: string, index: number) =>
-    templateText.replace(/%v%/g, value).replace(/%i%/g, String(index + 1))
+    templateText.replace(/%[vi]%/g, (token) =>
+      token === '%v%' ? value : String(index + 1)
+    )
 
   const splitInput = (input: string) => {
     try {
@@ -44,14 +42,15 @@ export default function BulkLinks() {
     }
   }
 
-  const makeHtmlForCopy = (input: string) =>
-    splitInput(input)
-      .map(
-        (value, index) =>
-          `<a href="${encodeURI(applyTemplate(urlTemplate, value, index))}">${applyTemplate(labelTemplate, value, index)}</a>`
-      )
-      .join(outputSeparator)
-      .replace(/\\n/g, '<br>')
+  const getClipboardHtml = () => {
+    const preview = previewRef.current
+    if (!preview) return ''
+    const copy = preview.cloneNode(true) as HTMLDivElement
+    for (const link of copy.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+      link.setAttribute('href', link.href)
+    }
+    return copy.innerHTML
+  }
 
   const fieldsAreValid = Boolean(
     input.length &&
@@ -59,11 +58,18 @@ export default function BulkLinks() {
       urlTemplate.length &&
       labelTemplate.length
   )
+  const values = fieldsAreValid ? splitInput(input) : []
+  const separator = outputSeparator.split('\\n').map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && <br />}
+      {part}
+    </Fragment>
+  ))
 
   return (
     <Card className='border-none bg-linear-to-b from-muted/75 to-card px-4'>
       <CardHeader className='mx-auto flex max-w-200 flex-col justify-between gap-y-1 px-0'>
-        <CardTitle>Bulk Link Builder</CardTitle>
+        <PageHeading>Bulk Link Builder</PageHeading>
         <CardDescription className='text-justify text-sm'>
           Split a block of text into a list using a separator string or regular
           expression. Output a list of hyperlinks by following a template. The
@@ -130,30 +136,28 @@ export default function BulkLinks() {
         </div>
 
         <div className='relative'>
-          {fieldsAreValid && (
+          {values.length > 0 && (
             <CopyButton
-              output={makeHtmlForCopy(input)}
+              output={getClipboardHtml}
               mode='html'
               className='absolute top-4 right-6'
             />
           )}
-          <div className='max-h-96 min-h-32 overflow-y-auto rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-hidden'>
-            {fieldsAreValid &&
-              splitInput(input).map((value, index) => (
-                <>
-                  <a
-                    key={`${value}-${index}`}
-                    target='_blank'
-                    rel='noreferrer'
-                    className='hover:underline'
-                    href={applyTemplate(urlTemplate, value, index)}>
-                    {applyTemplate(labelTemplate, value, index)}
-                  </a>
-                  {outputSeparator.includes('\\n')
-                    ? escapedNewLineToLineBreakTag(outputSeparator)
-                    : outputSeparator}
-                </>
-              ))}
+          <div
+            ref={previewRef}
+            className='max-h-96 min-h-32 overflow-y-auto rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-hidden'>
+            {values.map((value, index) => (
+              <Fragment key={index}>
+                {index > 0 && separator}
+                <a
+                  target='_blank'
+                  rel='noreferrer'
+                  className='hover:underline'
+                  href={applyTemplate(urlTemplate, value, index)}>
+                  {applyTemplate(labelTemplate, value, index)}
+                </a>
+              </Fragment>
+            ))}
           </div>
         </div>
       </CardContent>

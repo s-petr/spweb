@@ -1,6 +1,12 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { jsonrepair } from 'jsonrepair'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from 'react'
 import { Light as SyntaxHighlighter } from 'react-syntax-highlighter'
 import css from 'react-syntax-highlighter/dist/esm/languages/hljs/css'
 import html from 'react-syntax-highlighter/dist/esm/languages/hljs/htmlbars'
@@ -14,14 +20,14 @@ import theme from 'react-syntax-highlighter/dist/esm/styles/hljs/stackoverflow-l
 
 import InputTypeIndicator from '@/components/formatter/input-type-indicator'
 import CopyButton from '@/components/shared/copy-button'
+import PageHeading from '@/components/shared/page-heading'
 import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
   CardDescription,
   CardFooter,
-  CardHeader,
-  CardTitle
+  CardHeader
 } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
@@ -50,6 +56,28 @@ SyntaxHighlighter.registerLanguage('css', css)
 
 const DEBOUNCE_TIME_MS = 300
 
+function looksLikeStylesheet(input: string) {
+  const start = input.trimStart().replace(/^(?:\/\*[\s\S]*?\*\/\s*)+/, '')
+  if (
+    /^@(media|supports|font-face|keyframes|layer|import|charset|container|scope|property|page)\b/i.test(
+      start
+    )
+  )
+    return true
+
+  const rule = /^([^{};]+)\{\s*[\w-]+\s*:/.exec(start)
+  if (!rule) return false
+  const selector = rule[1].trim()
+  if (
+    !/^[.#:*\[]/.test(selector) &&
+    !/^[a-z][\w-]*(?:$|[.#:\[>+~,])/.test(selector)
+  )
+    return false
+  return selector
+    .split(',')
+    .every((part) => CSS.supports(`selector(${part.trim()})`))
+}
+
 const formatterApi = getRouteApi('/formatter')
 
 export default function Formatter() {
@@ -68,9 +96,12 @@ export default function Formatter() {
   )
   const [willCleanupString, setWillCleanupString] = useState(false)
   const [willConvertToJson, setWillConvertToJson] = useState(false)
+  const formattingController = useRef<AbortController | null>(null)
 
   async function formatWithAi(input: string) {
-    console.time('Time taken')
+    const signal = formattingController.current?.signal
+    if (!signal || signal.aborted) return
+
     setStatus('formatting')
     setShowAiButton(false)
     setShowLoadingSpinner(true)
@@ -79,7 +110,8 @@ export default function Formatter() {
       const res = await fetch(import.meta.env.VITE_AI_FORMATTER_URL, {
         method: 'POST',
         headers: { 'content-type': 'text/plain' },
-        body: input
+        body: input,
+        signal
       })
 
       if (!res.ok) {
@@ -88,6 +120,7 @@ export default function Formatter() {
       }
 
       const data = await res.text()
+      if (signal.aborted) return
 
       if (!data || !data.length)
         throw new Error('Invalid or empty data in response.')
@@ -96,8 +129,8 @@ export default function Formatter() {
       setInputDataType('ai')
       setOutput(data)
       console.log(`Formatted ${input.length} characters`)
-      console.timeEnd('Time taken')
     } catch (error) {
+      if (signal.aborted) return
       if (error instanceof Error) {
         setOutput(`Error formatting with AI: ${error.message}`)
       } else {
@@ -111,25 +144,8 @@ export default function Formatter() {
     !inputDataTypeOverride && setInputDataType(value)
   }
 
-  const abortControllerRef = useRef<AbortController | null>(null)
-
   const handleInput = useCallback(
-    async (newInput: string) => {
-      abortControllerRef.current?.abort()
-      const controller = new AbortController()
-      abortControllerRef.current = controller
-
-      if (newInput.trim() === '') {
-        setOutput('')
-        handleSetInputDataType('unknown')
-        setShowAiButton(false)
-        setShowCopyButton(false)
-        setStatus('ready')
-        return
-      }
-
-      setStatus('formatting')
-
+    async (newInput: string, signal: AbortSignal) => {
       const handleParseJson = (
         input: string,
         inputDataTypeSetting: InputDataType = 'json-valid'
@@ -220,7 +236,16 @@ export default function Formatter() {
         }
       ]
 
+      if (!inputDataTypeOverride && looksLikeStylesheet(newInput)) {
+        const cssIndex = formattingSequence.findIndex((action) =>
+          action.filters.includes('css')
+        )
+        const [cssAction] = formattingSequence.splice(cssIndex, 1)
+        formattingSequence.unshift(cssAction)
+      }
+
       for (const action of formattingSequence) {
+        if (signal.aborted) return
         try {
           if (
             !inputDataTypeOverride ||
@@ -229,7 +254,7 @@ export default function Formatter() {
               action.filters.includes(inputDataTypeOverride))
           ) {
             const [dataType, output] = await action.run()
-            if (!controller.signal.aborted) {
+            if (!signal.aborted) {
               setOutput(output)
               handleSetInputDataType(dataType)
               setStatus(action.filters.includes('ai') ? 'ready' : 'done')
@@ -242,7 +267,7 @@ export default function Formatter() {
           continue
         }
       }
-      if (!controller.signal.aborted) {
+      if (!signal.aborted) {
         setOutput('')
         setStatus('failed')
       }
@@ -250,12 +275,29 @@ export default function Formatter() {
     [willCleanupString, willConvertToJson, inputDataTypeOverride]
   )
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      handleInput(input)
-    }, DEBOUNCE_TIME_MS)
-    return () => clearTimeout(timer)
-  }, [input, willCleanupString, willConvertToJson, handleInput])
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    formattingController.current = controller
+    setOutput('')
+    setInputDataType(inputDataTypeOverride || 'unknown')
+    setShowAiButton(false)
+    setShowCopyButton(false)
+    setShowLoadingSpinner(false)
+
+    const hasInput = !!input.trim()
+    setStatus(hasInput ? 'formatting' : 'ready')
+    const timer = hasInput
+      ? setTimeout(
+          () => handleInput(input, controller.signal),
+          DEBOUNCE_TIME_MS
+        )
+      : undefined
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [input, inputDataTypeOverride, handleInput])
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = []
@@ -286,12 +328,6 @@ export default function Formatter() {
     return () => timers.forEach(clearTimeout)
   }, [status, input, inputDataType])
 
-  useEffect(() => {
-    setOutput('')
-    setInputDataType(inputDataTypeOverride || 'unknown')
-    handleInput(input)
-  }, [inputDataTypeOverride])
-
   function getMarkupHighlighter() {
     if (
       (willConvertToJson && ['xml', 'url'].includes(inputDataType)) ||
@@ -306,7 +342,7 @@ export default function Formatter() {
     <Card className='size-full space-y-0 border-none bg-linear-to-b from-muted/75 to-card p-2'>
       <CardHeader className='flex h-fit justify-between gap-x-4 p-2 md:flex-row md:items-center'>
         <div className='flex flex-col gap-y-1'>
-          <CardTitle>Universal Code Formatter</CardTitle>
+          <PageHeading>Universal Code Formatter</PageHeading>
           <CardDescription className='text-sm'>
             Automatically detect and format JS, TS, PHP, HTML, CSS, JSON, XML,
             YAML and URLs.

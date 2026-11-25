@@ -20,43 +20,31 @@ function ContactLink({
   href,
   tooltip,
   className,
-  rel = 'noreferrer',
-  obfuscate = false
+  rel = 'noreferrer'
 }: PropsWithChildren<{
   href: string
-  tooltip?: string
+  tooltip: string
   className?: string
   rel?: string
-  obfuscate?: boolean
 }>) {
   const linkStyle =
-    'flex cursor-pointer items-center gap-2 text-lg transition-all ease-in-out hover:scale-105 active:scale-100'
+    'flex cursor-pointer items-center gap-2 rounded-sm text-lg transition-all ease-in-out hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-100'
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger aria-label={tooltip}>
-          {obfuscate ? (
-            <div
-              className={cn(linkStyle, className)}
-              onClick={() => window.open(atob(href), '_blank')}>
-              {children}
-            </div>
-          ) : (
-            <a
-              target='_blank'
-              rel={rel}
-              aria-label={tooltip}
-              className={cn(linkStyle, className)}
-              href={href}>
-              {children}
-            </a>
-          )}
+        <TooltipTrigger asChild>
+          <a
+            target='_blank'
+            rel={rel}
+            aria-label={tooltip}
+            className={cn(linkStyle, className)}
+            href={href}>
+            {children}
+          </a>
         </TooltipTrigger>
-        {tooltip && (
-          <TooltipContent className='px-1 py-0.5'>
-            <p className='text-xs'>{tooltip}</p>
-          </TooltipContent>
-        )}
+        <TooltipContent className='px-1 py-0.5'>
+          <p className='text-xs'>{tooltip}</p>
+        </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   )
@@ -84,8 +72,7 @@ export default function LinkButtons() {
         <TelegramIcon />
       </ContactLink>
       <ContactLink
-        obfuscate
-        href='bWFpbHRvOnNlcmdlaS5wZXRyb3ZAc3B3ZWIuZGV2'
+        href={atob('bWFpbHRvOnNlcmdlaS5wZXRyb3ZAc3B3ZWIuZGV2')}
         tooltip='Send Email'>
         <EmailIcon />
       </ContactLink>

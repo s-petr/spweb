@@ -1,12 +1,12 @@
 import { type PropsWithChildren } from 'react'
 
 import ExternalLink from '@/components/shared/external-link'
+import PageHeading from '@/components/shared/page-heading'
 import {
   Card,
   CardContent,
   CardDescription,
-  CardHeader,
-  CardTitle
+  CardHeader
 } from '@/components/ui/card'
 
 function Section({
@@ -17,9 +17,9 @@ function Section({
 }>) {
   return (
     <section className='flex flex-col gap-4'>
-      <h3 className='text-center text-base text-card-foreground uppercase'>
+      <h2 className='text-center text-base text-card-foreground uppercase'>
         {title}
-      </h3>
+      </h2>
       {children}
     </section>
   )
@@ -33,7 +33,7 @@ export default function Learning() {
   return (
     <Card className='border-none bg-linear-to-b from-muted/75 to-card px-4'>
       <CardHeader className='mx-auto flex max-w-200 flex-col items-center justify-between gap-2 px-0 py-8'>
-        <CardTitle>Learning Resources</CardTitle>
+        <PageHeading>Learning Resources</PageHeading>
         <CardDescription className='text-justify text-sm'>
           This is a collection of courses and tutorials for learning web
           development that I found useful, broken down by category. I tried to

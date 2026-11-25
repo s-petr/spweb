@@ -1,10 +1,12 @@
 import LinkButtons from '@/components/home/link-buttons'
+import PageHeading from '@/components/shared/page-heading'
 import { Card, CardContent } from '@/components/ui/card'
 
 export default function Home() {
   return (
     <Card className='size-full border-none bg-linear-to-b from-muted/75 to-card px-4 py-8'>
       <CardContent className='flex flex-col items-center gap-y-8 px-0'>
+        <PageHeading className='sr-only'>About Me</PageHeading>
         <LinkButtons />
 
         <section className='flex max-w-200 flex-col gap-8 text-justify text-lg'>

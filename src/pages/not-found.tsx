@@ -1,12 +1,12 @@
 import { useRouter } from '@tanstack/react-router'
 
+import PageHeading from '@/components/shared/page-heading'
 import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
   CardDescription,
-  CardHeader,
-  CardTitle
+  CardHeader
 } from '@/components/ui/card'
 
 export default function NotFound() {
@@ -14,7 +14,7 @@ export default function NotFound() {
   return (
     <Card className='size-full border-none bg-linear-to-b from-muted/75 to-card'>
       <CardHeader className='mx-auto flex flex-col items-center justify-between gap-y-1'>
-        <CardTitle>Something went wrong</CardTitle>
+        <PageHeading>Page Not Found</PageHeading>
         <CardDescription className='text-sm'>
           The page you are looking for does not exist.
         </CardDescription>
