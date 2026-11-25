@@ -30,9 +30,7 @@
     "stylesheet": "./src/styles.css"
   },
   "linter": {
-    "includes": [
-      "src/**/*.{js,jsx,mjs,cjs,ts,tsx}"
-    ],
+    "includes": ["src/**/*.{js,jsx,mjs,cjs,ts,tsx}"],
     "rules": {
       "preset": "none",
       "correctness": {
@@ -68,7 +66,12 @@
   "assist": {
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [":PACKAGE:", ":BLANK_LINE:", ":ALIAS:", ":PATH:"]
+          }
+        }
       }
     }
   }

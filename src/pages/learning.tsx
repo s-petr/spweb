@@ -1,4 +1,5 @@
 import { type PropsWithChildren } from 'react'
+
 import ExternalLink from '@/components/shared/external-link'
 import {
   Card,

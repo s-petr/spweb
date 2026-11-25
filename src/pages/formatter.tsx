@@ -11,6 +11,7 @@ import ts from 'react-syntax-highlighter/dist/esm/languages/hljs/typescript'
 import xml from 'react-syntax-highlighter/dist/esm/languages/hljs/xml'
 import yaml from 'react-syntax-highlighter/dist/esm/languages/hljs/yaml'
 import theme from 'react-syntax-highlighter/dist/esm/styles/hljs/stackoverflow-light'
+
 import InputTypeIndicator from '@/components/formatter/input-type-indicator'
 import CopyButton from '@/components/shared/copy-button'
 import { Button } from '@/components/ui/button'

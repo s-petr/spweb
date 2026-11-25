@@ -4,6 +4,7 @@ import {
   createRouter
 } from '@tanstack/react-router'
 import { lazy } from 'react'
+
 import { type InputDataType, inputDataTypes } from '@/lib/input-type-label'
 import Home from '@/pages/home'
 import NotFound from '@/pages/not-found'

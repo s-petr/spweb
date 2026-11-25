@@ -1,4 +1,5 @@
 import { type PropsWithChildren } from 'react'
+
 import { cn } from '@/lib/shadcn'
 
 export default function ExternalLink({

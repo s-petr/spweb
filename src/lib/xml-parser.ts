@@ -1,4 +1,5 @@
 import { XMLParser } from 'fast-xml-parser'
+
 import { cleanUpString } from './cleanup-string'
 import { parseWithPrettier } from './prettier'
 
