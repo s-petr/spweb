@@ -46,11 +46,11 @@ function ClipboardCopied({ className }: { className: string }) {
 
 export default function CopyButton({
   output,
-  mode = 'text',
+  html,
   className = ''
 }: {
   output: string | (() => string)
-  mode?: 'text' | 'html'
+  html?: string | (() => string)
   className?: string
 }) {
   const [status, setStatus] = useState<
@@ -68,14 +68,15 @@ export default function CopyButton({
     if (unavailable) return
     setStatus('copying')
     try {
-      const content = typeof output === 'function' ? output() : output
-      if (mode === 'text') {
-        await navigator.clipboard.writeText(content)
+      const text = typeof output === 'function' ? output() : output
+      if (html === undefined) {
+        await navigator.clipboard.writeText(text)
       } else {
+        const markup = typeof html === 'function' ? html() : html
         await navigator.clipboard.write([
           new ClipboardItem({
-            'text/plain': new Blob([content], { type: 'text/plain' }),
-            'text/html': new Blob([content], { type: 'text/html' })
+            'text/plain': new Blob([text], { type: 'text/plain' }),
+            'text/html': new Blob([markup], { type: 'text/html' })
           })
         ])
       }

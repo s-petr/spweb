@@ -58,8 +58,14 @@ export default function BulkLinks() {
       urlTemplate.length &&
       labelTemplate.length
   )
-  const values = fieldsAreValid ? splitInput(input) : []
-  const separator = outputSeparator.split('\\n').map((part, index) => (
+  const linksData = (fieldsAreValid ? splitInput(input) : []).map(
+    (value, index) => ({
+      label: applyTemplate(labelTemplate, value, index),
+      href: applyTemplate(urlTemplate, value, index)
+    })
+  )
+  const textSeparator = outputSeparator.replace(/\\n/g, '\n')
+  const htmlSeparator = textSeparator.split('\n').map((part, index) => (
     <Fragment key={index}>
       {index > 0 && <br />}
       {part}
@@ -136,25 +142,25 @@ export default function BulkLinks() {
         </div>
 
         <div className='relative'>
-          {values.length > 0 && (
+          {linksData.length > 0 && (
             <CopyButton
-              output={getClipboardHtml}
-              mode='html'
+              output={() => linksData.map((link) => link.label).join(textSeparator)}
+              html={getClipboardHtml}
               className='absolute top-4 right-6'
             />
           )}
           <div
             ref={previewRef}
             className='max-h-96 min-h-32 overflow-y-auto rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:outline-hidden'>
-            {values.map((value, index) => (
+            {linksData.map(({ href, label }, index) => (
               <Fragment key={index}>
-                {index > 0 && separator}
+                {index > 0 && htmlSeparator}
                 <a
                   target='_blank'
                   rel='noreferrer'
                   className='hover:underline'
-                  href={applyTemplate(urlTemplate, value, index)}>
-                  {applyTemplate(labelTemplate, value, index)}
+                  href={href}>
+                  {label}
                 </a>
               </Fragment>
             ))}
