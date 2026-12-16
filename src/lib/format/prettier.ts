@@ -1,4 +1,4 @@
-import { cleanUpString } from './cleanup-string'
+import { cleanUpString } from '../cleanup-string.ts'
 
 const PRETTIER_SETTINGS = {
   trailingComma: 'none',
@@ -26,11 +26,11 @@ const pluginLoaders = {
 }
 
 type PluginName = keyof typeof pluginLoaders
-type Parser = Exclude<PluginName, 'estree'>
+type FormatterName = Exclude<PluginName, 'estree'>
 
-function embeddedParser(language: string): Parser | undefined {
+function embeddedFormatter(language: string): FormatterName | undefined {
   if (language !== 'estree' && Object.hasOwn(pluginLoaders, language))
-    return language as Parser
+    return language as FormatterName
   if (['ts', 'tsx', 'typescriptreact'].includes(language)) return 'typescript'
   if (['scss', 'less', 'less-css', 'postcss'].includes(language)) return 'css'
   if (['vue', 'angular', 'lwc', 'mjml'].includes(language)) return 'html'
@@ -43,14 +43,14 @@ function embeddedParser(language: string): Parser | undefined {
     return 'babel'
 }
 
-function getPluginNames(parser: Parser, input: string) {
-  const plugins = new Set<PluginName>([parser])
-  
-  if (parser === 'xml') {
+function getPluginNames(formatter: FormatterName, input: string) {
+  const plugins = new Set<PluginName>([formatter])
+
+  if (formatter === 'xml') {
     for (const match of input.matchAll(
       /<([\w-]+)\b|\btype\s*=\s*"text\/([\w-]+)"/gi
     )) {
-      const embedded = embeddedParser((match[1] ?? match[2]).toLowerCase())
+      const embedded = embeddedFormatter((match[1] ?? match[2]).toLowerCase())
       if (embedded) plugins.add(embedded)
     }
   }
@@ -78,7 +78,7 @@ function getPluginNames(parser: Parser, input: string) {
       const type = /\stype\s*=\s*["']?([\w./+-]+)/i
         .exec(attributes)?.[1]
         ?.toLowerCase()
-      const embedded = lang && embeddedParser(lang.toLowerCase())
+      const embedded = lang && embeddedFormatter(lang.toLowerCase())
       if (embedded) plugins.add(embedded)
       else if (tag.toLowerCase() === 'style') plugins.add('css')
       else if (type === 'application/x-typescript') plugins.add('typescript')
@@ -98,9 +98,9 @@ function getPluginNames(parser: Parser, input: string) {
   return plugins
 }
 
-export const parseWithPrettier = async (
+export const formatWithPrettier = async (
   input: string,
-  inputDataType: Parser = 'babel',
+  inputDataType: FormatterName = 'babel',
   willCleanupString: boolean = false
 ) => {
   if (willCleanupString) input = cleanUpString(input)

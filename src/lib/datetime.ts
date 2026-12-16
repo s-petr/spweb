@@ -8,7 +8,7 @@ dayjs.extend(utc)
 dayjs.extend(timezone)
 dayjs.extend(customParseFormat)
 
-export function parseDateTime(
+export function formatDateTime(
   input: string,
   timezoneName?: string
 ): Date | null {

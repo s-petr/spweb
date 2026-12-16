@@ -17,9 +17,10 @@
     "dev": "vite",
     "build": "npm run lint && vite build",
     "preview": "vite preview",
-    "test:formatter": "node --env-file-if-exists=.env worker/formatter.test.js",
+    "test:ai": "node --env-file-if-exists=.env worker/formatter.test.js",
+    "test:formatter": "node --test --experimental-test-isolation=none \"src/tests/formatter/*.test.ts\"",
     "lint": "tsc -b && biome lint src",
-    "pretty": "biome check --write --unsafe --only=organizeImports --only=noUnusedImports --only=useTailwindSortedClasses src"
+    "pretty": "biome check --write --unsafe --only=organizeImports --only=noUnusedImports --only=useTailwindSortedClasses src vite.config.ts"
   },
   "dependencies": {
     "@prettier/plugin-php": "^0.26.0",

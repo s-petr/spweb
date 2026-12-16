@@ -1,5 +1,4 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { jsonrepair } from 'jsonrepair'
 import {
   useCallback,
   useEffect,
@@ -33,17 +32,12 @@ import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
-import { parseHtml } from '@/lib/html-parser'
+import { formatSnippet } from '@/lib/format-snippet'
 import {
   getInputDataTypeLabel,
   type InputDataType
 } from '@/lib/input-type-label'
-import { parseJson } from '@/lib/json-parser'
-import { parsePhp } from '@/lib/php-parser'
-import { parseWithPrettier } from '@/lib/prettier'
 import { cn } from '@/lib/shadcn'
-import { parseUrl } from '@/lib/url-parser'
-import { parseXml } from '@/lib/xml-parser'
 
 SyntaxHighlighter.registerLanguage('json', json)
 SyntaxHighlighter.registerLanguage('yaml', yaml)
@@ -55,28 +49,6 @@ SyntaxHighlighter.registerLanguage('xml', xml)
 SyntaxHighlighter.registerLanguage('css', css)
 
 const DEBOUNCE_TIME_MS = 300
-
-function looksLikeStylesheet(input: string) {
-  const start = input.trimStart().replace(/^(?:\/\*[\s\S]*?\*\/\s*)+/, '')
-  if (
-    /^@(media|supports|font-face|keyframes|layer|import|charset|container|scope|property|page)\b/i.test(
-      start
-    )
-  )
-    return true
-
-  const rule = /^([^{};]+)\{\s*[\w-]+\s*:/.exec(start)
-  if (!rule) return false
-  const selector = rule[1].trim()
-  if (
-    !/^[.#:*\[]/.test(selector) &&
-    !/^[a-z][\w-]*(?:$|[.#:\[>+~,])/.test(selector)
-  )
-    return false
-  return selector
-    .split(',')
-    .every((part) => CSS.supports(`selector(${part.trim()})`))
-}
 
 const formatterApi = getRouteApi('/formatter')
 
@@ -146,137 +118,25 @@ export default function Formatter() {
     }
   }
 
-  const handleSetInputDataType = (value: InputDataType) => {
-    !inputDataTypeOverride && setInputDataType(value)
-  }
-
   const handleInput = useCallback(
     async (newInput: string, signal: AbortSignal) => {
-      const handleParseJson = (
-        input: string,
-        inputDataTypeSetting: InputDataType = 'json-valid'
-      ): [InputDataType, string] => {
-        const output = parseJson(input, willCleanupString)
-        return [inputDataTypeSetting, output]
-      }
-
-      const formattingSequence: {
-        run: () => [InputDataType, string] | Promise<[InputDataType, string]>
-        filters: InputDataType[]
-      }[] = [
-        {
-          run: () => handleParseJson(newInput),
-          filters: ['json-valid', 'json-broken']
-        },
-        {
-          run: async () => {
-            const output = await parsePhp(newInput, willCleanupString)
-            return ['php', output]
-          },
-          filters: ['php']
-        },
-        {
-          run: async () => {
-            const output = await parseHtml(newInput, willCleanupString)
-            return ['html', output]
-          },
-          filters: ['html']
-        },
-        {
-          run: async () => {
-            const output = await parseXml(
-              newInput,
-              willCleanupString,
-              willConvertToJson
-            )
-            return ['xml', output]
-          },
-          filters: ['xml']
-        },
-        {
-          run: async () => {
-            const output = await parseWithPrettier(newInput, 'babel')
-            return ['js', output]
-          },
-          filters: ['js']
-        },
-        {
-          run: async () => {
-            const output = await parseWithPrettier(newInput, 'typescript')
-            return ['ts', output]
-          },
-          filters: ['ts']
-        },
-        {
-          run: () => {
-            const output = parseUrl(
-              newInput,
-              willCleanupString,
-              willConvertToJson
-            )
-            return ['url', output]
-          },
-          filters: ['url']
-        },
-        {
-          run: () => handleParseJson(jsonrepair(newInput), 'json-broken'),
-          filters: ['json-broken']
-        },
-        {
-          run: async () => {
-            const output = await parseWithPrettier(newInput, 'css')
-            return ['css', output]
-          },
-          filters: ['css']
-        },
-        {
-          run: async () => {
-            const output = await parseWithPrettier(newInput, 'yaml')
-            return ['yaml', output]
-          },
-          filters: ['yaml']
-        },
-        {
-          run: () => ['ai', ''],
-          filters: ['ai']
-        }
-      ]
-
-      if (!inputDataTypeOverride && looksLikeStylesheet(newInput)) {
-        const cssIndex = formattingSequence.findIndex((action) =>
-          action.filters.includes('css')
-        )
-        const [cssAction] = formattingSequence.splice(cssIndex, 1)
-        formattingSequence.unshift(cssAction)
-      }
-
-      for (const action of formattingSequence) {
-        if (signal.aborted) return
-        try {
-          if (
-            !inputDataTypeOverride ||
-            !action.filters.length ||
-            (inputDataTypeOverride &&
-              action.filters.includes(inputDataTypeOverride))
-          ) {
-            const [dataType, output] = await action.run()
-            if (!signal.aborted) {
-              setOutput(output)
-              handleSetInputDataType(dataType)
-              setStatus(action.filters.includes('ai') ? 'ready' : 'done')
-            }
-            return
-          } else {
-            continue
-          }
-        } catch {
-          continue
-        }
-      }
-      if (!signal.aborted) {
+      const result = await formatSnippet(newInput, {
+        inputDataTypeOverride,
+        willCleanupString,
+        willConvertToJson,
+        signal
+      })
+      if (signal.aborted) return
+      if (!result) {
         setOutput('')
         setStatus('failed')
+        return
       }
+
+      const [dataType, output] = result
+      setOutput(output)
+      if (!inputDataTypeOverride) setInputDataType(dataType)
+      setStatus(dataType === 'ai' ? 'ready' : 'done')
     },
     [willCleanupString, willConvertToJson, inputDataTypeOverride]
   )

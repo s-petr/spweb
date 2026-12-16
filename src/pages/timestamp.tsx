@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardHeader
 } from '@/components/ui/card'
-import { parseDateTime } from '@/lib/datetime'
+import { formatDateTime } from '@/lib/datetime'
 
 export default function TimestampTool() {
   const [inputStart, setInputStart] = useState('')
@@ -45,10 +45,10 @@ export default function TimestampTool() {
   const handleInput = (field: 'start' | 'end', input: string) => {
     if (field === 'start') {
       setInputStart(input)
-      setDateTimeStart(parseDateTime(input, timezone))
+      setDateTimeStart(formatDateTime(input, timezone))
     } else {
       setInputEnd(input)
-      setDateTimeEnd(parseDateTime(input, timezone))
+      setDateTimeEnd(formatDateTime(input, timezone))
     }
   }
 

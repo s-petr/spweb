@@ -144,7 +144,9 @@ export default function BulkLinks() {
         <div className='relative'>
           {linksData.length > 0 && (
             <CopyButton
-              output={() => linksData.map((link) => link.label).join(textSeparator)}
+              output={() =>
+                linksData.map((link) => link.label).join(textSeparator)
+              }
               html={getClipboardHtml}
               className='absolute top-4 right-6'
             />
