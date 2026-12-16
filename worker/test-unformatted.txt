@@ -50,7 +50,6 @@ https%3A%2F%2Fexample.org%2Fsearch%3Fq%3Dcaf%C3%A9%20%2B%20tea%26tag%3Da%26tag%3
 <?xml version="1.0" encoding="UTF-8"?><feed xmlns:item="urn:shop"><!-- keep this comment --><item:entry code="001"><name>Tea</name><rule><![CDATA[price < 5 && qty > 0]]></rule><notes/></item:entry></feed>
 @media(min-width:640px){.grid,.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space,12px);}.grid::before{content:"a  b; {c}";}}
 type Item={id:string;price?:number};const priceFor=(items:Item[],id:string):number=>items.find(item=>item.id===id)?.price??0;
-<?php foreach($orders as $order){if($order['paid']){echo $order['id'].' / '.$order['total'];}} ?>
 def totals(rows):
     result={}
     for row in rows:

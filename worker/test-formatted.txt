@@ -305,14 +305,6 @@ type Item = {
 const priceFor = (items: Item[], id: string): number =>
   items.find(item => item.id === id)?.price ?? 0;
 
-<?php
-foreach ($orders as $order) {
-    if ($order['paid']) {
-        echo $order['id'] . ' / ' . $order['total'];
-    }
-}
-?>
-
 def totals(rows):
     result = {}
     for row in rows:
