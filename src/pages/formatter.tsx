@@ -17,6 +17,7 @@ import xml from 'react-syntax-highlighter/dist/esm/languages/hljs/xml'
 import yaml from 'react-syntax-highlighter/dist/esm/languages/hljs/yaml'
 import theme from 'react-syntax-highlighter/dist/esm/styles/hljs/stackoverflow-light'
 
+import FormatterToggle from '@/components/formatter/formatter-toggle'
 import InputTypeIndicator from '@/components/formatter/input-type-indicator'
 import CopyButton from '@/components/shared/copy-button'
 import PageHeading from '@/components/shared/page-heading'
@@ -28,9 +29,7 @@ import {
   CardFooter,
   CardHeader
 } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
-import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { formatSnippet } from '@/lib/format-snippet'
 import {
@@ -66,6 +65,7 @@ export default function Formatter() {
   const [inputDataType, setInputDataType] = useState<InputDataType>(
     inputDataTypeOverride || 'unknown'
   )
+  const [willBase64Decode, setWillBase64Decode] = useState(false)
   const [willCleanupString, setWillCleanupString] = useState(false)
   const [willConvertToJson, setWillConvertToJson] = useState(false)
   const formattingController = useRef<AbortController | null>(null)
@@ -127,6 +127,7 @@ export default function Formatter() {
     async (newInput: string, signal: AbortSignal) => {
       const result = await formatSnippet(newInput, {
         inputDataTypeOverride,
+        willBase64Decode,
         willCleanupString,
         willConvertToJson,
         signal
@@ -143,7 +144,12 @@ export default function Formatter() {
       if (!inputDataTypeOverride) setInputDataType(dataType)
       setStatus(dataType === 'ai' ? 'ready' : 'done')
     },
-    [willCleanupString, willConvertToJson, inputDataTypeOverride]
+    [
+      willBase64Decode,
+      willCleanupString,
+      willConvertToJson,
+      inputDataTypeOverride
+    ]
   )
 
   useLayoutEffect(() => {
@@ -205,7 +211,8 @@ export default function Formatter() {
       inputDataType.includes('json')
     )
       return 'json'
-    if (['unknown', 'ai'].includes(inputDataType)) return undefined
+    if (inputDataType === 'unknown') return 'text'
+    if (inputDataType === 'ai') return undefined
     return inputDataType
   }
 
@@ -220,57 +227,31 @@ export default function Formatter() {
           </CardDescription>
         </div>
 
-        <div className='flex items-center gap-x-8'>
-          <div className='flex flex-col items-start md:items-end'>
-            <div className='flex flex-row-reverse items-center gap-x-1 md:flex-row'>
-              <Label
-                className={cn(
-                  'text-right text-xs',
-                  cleanupIsDisabled
-                    ? 'cursor-auto text-muted-foreground select-none'
-                    : 'cursor-pointer'
-                )}
-                htmlFor='cleanup-string'>
-                Clean up URL-encoded text
-              </Label>
-              <Switch
-                id='cleanup-string'
-                aria-label='cleanup-string'
-                className='scale-75 disabled:cursor-auto'
-                checked={willCleanupString}
-                disabled={cleanupIsDisabled}
-                onCheckedChange={() =>
-                  setWillCleanupString((current) => !current)
-                }
-              />
-            </div>
-            <div className='flex flex-row-reverse items-center gap-x-1 md:flex-row'>
-              <Label
-                className={cn(
-                  'text-right text-xs',
-                  ['failed', 'formatting'].includes(status) ||
-                    inputDataType === 'ai'
-                    ? 'cursor-auto text-muted-foreground select-none'
-                    : 'cursor-pointer'
-                )}
-                htmlFor='convert-to-json'>
-                Convert XML and URLs to JSON
-              </Label>
-              <Switch
-                id='convert-to-json'
-                aria-label='convert-to-json'
-                className='scale-75 disabled:cursor-auto'
-                checked={willConvertToJson}
-                disabled={
-                  ['failed', 'formatting'].includes(status) ||
-                  inputDataType === 'ai'
-                }
-                onCheckedChange={() =>
-                  setWillConvertToJson((current) => !current)
-                }
-              />
-            </div>
-          </div>
+        <div className='flex flex-col items-start md:items-end'>
+          <FormatterToggle
+            id='base64-decode'
+            label='Decode from base64'
+            checked={willBase64Decode}
+            disabled={cleanupIsDisabled}
+            onCheckedChange={setWillBase64Decode}
+          />
+          <FormatterToggle
+            id='cleanup-string'
+            label='Clean up URL-encoded text'
+            checked={willCleanupString}
+            disabled={cleanupIsDisabled}
+            onCheckedChange={setWillCleanupString}
+          />
+          <FormatterToggle
+            id='convert-to-json'
+            label='Convert XML and URLs to JSON'
+            checked={willConvertToJson}
+            disabled={
+              ['failed', 'formatting'].includes(status) ||
+              inputDataType === 'ai'
+            }
+            onCheckedChange={setWillConvertToJson}
+          />
         </div>
       </CardHeader>
 

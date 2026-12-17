@@ -1,12 +1,4 @@
-import { cleanUpString } from '../cleanup-string.ts'
-
-export function tryCleanUpString(input: string) {
-  try {
-    return cleanUpString(input)
-  } catch {
-    return input
-  }
-}
+import { cleanUpString, tryCleanUpString } from '../cleanup-string.ts'
 
 export function splitQuery(input: string, willCleanupString = false) {
   if (willCleanupString && !input.includes('=') && /%3d/i.test(input)) {

@@ -4,3 +4,11 @@ export const cleanUpString = (input: string) => {
   output = decodeURIComponent(output)
   return output
 }
+
+export const tryCleanUpString = (input: string) => {
+  try {
+    return cleanUpString(input)
+  } catch {
+    return input
+  }
+}

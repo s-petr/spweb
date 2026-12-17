@@ -1,4 +1,4 @@
-import { tryCleanUpString } from '../format/format-url.ts'
+import { tryCleanUpString } from '../cleanup-string.ts'
 import type { InputDataType } from '../input-type-label.ts'
 import { detectCss } from './detect-css.ts'
 import { detectHtml } from './detect-html.ts'

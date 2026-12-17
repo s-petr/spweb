@@ -11,6 +11,47 @@ test('plain text never reaches JSON repair or YAML', async () => {
   assert.deepEqual(await formatSnippet('hello world'), ['ai', ''])
 })
 
+test('auto mode returns decoded or cleaned plain text with whitespace intact', async () => {
+  const text = '  hello world\n'
+  assert.deepEqual(
+    await formatSnippet(btoa(text), { willBase64Decode: true }),
+    ['unknown', text]
+  )
+  assert.deepEqual(
+    await formatSnippet(encodeURIComponent(text), { willCleanupString: true }),
+    ['unknown', text]
+  )
+})
+
+test('auto mode returns both transformations after all candidate parsers fail', async () => {
+  const text = 'const unfinished ='
+  assert.deepEqual(sortByScore(text), ['js', 'ts'])
+  const result = await formatSnippet(btoa(encodeURIComponent(text)), {
+    inputDataTypeOverride: 'unknown',
+    willBase64Decode: true,
+    willCleanupString: true
+  })
+  assert.deepEqual(result, ['unknown', text])
+})
+
+test('cleanup leaves manual format failures and explicit AI selection unchanged', async () => {
+  const input = 'hello%20world'
+  assert.equal(
+    await formatSnippet(input, {
+      inputDataTypeOverride: 'json-valid',
+      willCleanupString: true
+    }),
+    undefined
+  )
+  assert.deepEqual(
+    await formatSnippet(input, {
+      inputDataTypeOverride: 'ai',
+      willCleanupString: true
+    }),
+    ['ai', '']
+  )
+})
+
 test('a TypeScript generic call takes priority over JS comparisons', async () => {
   const result = await formatSnippet('const item = get<string>(key)')
   assert.equal(result?.[0], 'ts')
@@ -43,7 +84,47 @@ test('a manual override bypasses scoring and disables fallback', async () => {
   )
 })
 
-test('URL cleanup preserves escaped delimiters inside a single value', async () => {
+test('base64 decoding is opt-in and preserves UTF-8 before detection', async () => {
+  const input = Buffer.from('{"name":"Δοκιμή"}').toString('base64')
+  assert.equal(
+    await formatSnippet(input, { inputDataTypeOverride: 'json-valid' }),
+    undefined
+  )
+  const result = await formatSnippet(input, { willBase64Decode: true })
+  assert.equal(result?.[0], 'json-valid')
+  assert.deepEqual(JSON.parse(result[1]), { name: 'Δοκιμή' })
+})
+
+test('invalid Base64 leaves the original snippet available for cleanup', async () => {
+  const result = await formatSnippet(encodeURIComponent('{"id":42}'), {
+    willBase64Decode: true,
+    willCleanupString: true
+  })
+  assert.equal(result?.[0], 'json-valid')
+  assert.deepEqual(JSON.parse(result[1]), { id: 42 })
+})
+
+test('base64 decoding precedes URL cleanup and JSON conversion', async () => {
+  const input = btoa(encodeURIComponent('?next=a%3D1%26b%3D2&token=abc=='))
+  const result = await formatSnippet(input, {
+    willBase64Decode: true,
+    willCleanupString: true,
+    willConvertToJson: true
+  })
+  assert.equal(result?.[0], 'url')
+  assert.deepEqual(JSON.parse(result[1]), { next: 'a=1&b=2', token: 'abc==' })
+})
+
+test('manual JavaScript formatting receives decoded and cleaned text', async () => {
+  const result = await formatSnippet(btoa(encodeURIComponent('const x=1')), {
+    inputDataTypeOverride: 'js',
+    willBase64Decode: true,
+    willCleanupString: true
+  })
+  assert.deepEqual(result, ['js', 'const x = 1\n'])
+})
+
+test('url cleanup preserves escaped delimiters inside a single value', async () => {
   const result = await formatSnippet('?next=a%3D1%26b%3D2&token=abc==', {
     willCleanupString: true,
     willConvertToJson: true
@@ -52,7 +133,7 @@ test('URL cleanup preserves escaped delimiters inside a single value', async () 
   assert.deepEqual(JSON.parse(result[1]), { next: 'a=1&b=2', token: 'abc==' })
 })
 
-test('URL cleanup recognizes a fully encoded query', async () => {
+test('url cleanup recognizes a fully encoded query', async () => {
   const input = encodeURIComponent('?next=a%3D1%26b%3D2&token=abc==')
   const result = await formatSnippet(input, { willCleanupString: true })
   assert.deepEqual(result, ['url', 'next=a=1&b=2\ntoken=abc=='])
@@ -62,7 +143,7 @@ test('URL cleanup recognizes a fully encoded query', async () => {
   )
 })
 
-test('URL cleanup recognizes spaces in fully encoded query values', async () => {
+test('url cleanup recognizes spaces in fully encoded query values', async () => {
   const input =
     'https%3A%2F%2Fapi.example.com%2Fv2%2Fsearch%3Fq%3Dhello%20world%26lang%3Den%26page%3D2'
   assert.deepEqual(await formatSnippet(input, { willCleanupString: true }), [
@@ -71,7 +152,7 @@ test('URL cleanup recognizes spaces in fully encoded query values', async () => 
   ])
 })
 
-test('URL cleanup still rejects unencoded prose after an assignment', () => {
+test('url cleanup still rejects unencoded prose after an assignment', () => {
   const candidates = sortByScore('q=hello world&lang=en', {
     willCleanupString: true
   })

@@ -1,9 +1,11 @@
+import { tryBase64Decode } from './base64-decode.ts'
+import { tryCleanUpString } from './cleanup-string.ts'
 import { type SnippetType, sortByScore } from './detect/score.ts'
 import { formatHtml } from './format/format-html.ts'
 import { formatBrokenJson, formatJson } from './format/format-json.ts'
 import { formatPhp } from './format/format-php.ts'
 import { formatWithPrettier } from './format/format-prettier.ts'
-import { formatUrl, tryCleanUpString } from './format/format-url.ts'
+import { formatUrl } from './format/format-url.ts'
 import { formatXml } from './format/format-xml.ts'
 import type { InputDataType } from './input-type-label.ts'
 
@@ -11,6 +13,7 @@ type FormatResult = [InputDataType, string]
 
 type FormatOptions = {
   inputDataTypeOverride?: InputDataType
+  willBase64Decode?: boolean
   willCleanupString?: boolean
   willConvertToJson?: boolean
   signal?: AbortSignal
@@ -21,6 +24,7 @@ export async function formatSnippet(
   input: string,
   {
     inputDataTypeOverride: override,
+    willBase64Decode = false,
     willCleanupString = false,
     willConvertToJson = false,
     signal,
@@ -30,6 +34,7 @@ export async function formatSnippet(
   if (signal?.aborted) return
   if (override === 'ai') return ['ai', '']
 
+  if (willBase64Decode) input = tryBase64Decode(input)
   const getText = () => (willCleanupString ? tryCleanUpString(input) : input)
 
   const formatters: Record<SnippetType, () => string | Promise<string>> = {
@@ -38,10 +43,10 @@ export async function formatSnippet(
     php: () => formatPhp(getText()),
     html: () => formatHtml(getText()),
     xml: () => formatXml(getText(), willConvertToJson),
-    js: () => formatWithPrettier(input, 'babel'),
-    ts: () => formatWithPrettier(input, 'typescript'),
-    css: () => formatWithPrettier(input, 'css'),
-    yaml: () => formatWithPrettier(input, 'yaml'),
+    js: () => formatWithPrettier(getText(), 'babel'),
+    ts: () => formatWithPrettier(getText(), 'typescript'),
+    css: () => formatWithPrettier(getText(), 'css'),
+    yaml: () => formatWithPrettier(getText(), 'yaml'),
     url: () => formatUrl(input, willCleanupString, willConvertToJson)
   }
 
@@ -60,5 +65,7 @@ export async function formatSnippet(
     } catch {}
   }
 
-  if (auto && !signal?.aborted) return ['ai', '']
+  if (!auto || signal?.aborted) return
+  if (willBase64Decode || willCleanupString) return ['unknown', getText()]
+  return ['ai', '']
 }
