@@ -70,6 +70,11 @@ export default function Formatter() {
   const [willConvertToJson, setWillConvertToJson] = useState(false)
   const formattingController = useRef<AbortController | null>(null)
 
+  const cleanupIsDisabled =
+    status === 'formatting' ||
+    inputDataTypeOverride === 'ai' ||
+    (status === 'done' && inputDataType === 'ai')
+
   async function formatWithAi(input: string) {
     const signal = formattingController.current?.signal
     if (!signal || signal.aborted) return
@@ -221,8 +226,7 @@ export default function Formatter() {
               <Label
                 className={cn(
                   'text-right text-xs',
-                  ['failed', 'formatting'].includes(status) ||
-                    inputDataType === 'ai'
+                  cleanupIsDisabled
                     ? 'cursor-auto text-muted-foreground select-none'
                     : 'cursor-pointer'
                 )}
@@ -234,10 +238,7 @@ export default function Formatter() {
                 aria-label='cleanup-string'
                 className='scale-75 disabled:cursor-auto'
                 checked={willCleanupString}
-                disabled={
-                  ['failed', 'formatting'].includes(status) ||
-                  inputDataType === 'ai'
-                }
+                disabled={cleanupIsDisabled}
                 onCheckedChange={() =>
                   setWillCleanupString((current) => !current)
                 }
