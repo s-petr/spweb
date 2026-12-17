@@ -122,11 +122,3 @@ export function detectHtml(input: string) {
   if (htmlTags.has(tag.toLowerCase()) || tag.includes('-')) return 90
   return 35
 }
-
-export function detectXml(input: string) {
-  if (!input.startsWith('<')) return 0
-  if (/^<\?xml\b|^<[^>]+\sxmlns(?::[\w-]+)?\s*=|<!\[CDATA\[/.test(input))
-    return 96
-  if (/^<[\w.-]+:[\w.-]+/.test(input)) return 90
-  return /^<[a-z_][\w.-]*(?=[\s/>])/i.test(input) ? 60 : 0
-}

@@ -1,4 +1,4 @@
-import { formatWithPrettier } from './prettier.ts'
+import { formatWithPrettier } from './format-prettier.ts'
 
 export async function formatHtml(input: string) {
   if (!/<(?:[a-z][^>]*>|!doctype\b|!--)/i.test(input))

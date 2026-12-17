@@ -1,6 +1,6 @@
 import { XMLParser } from 'fast-xml-parser'
 
-import { formatWithPrettier } from './prettier.ts'
+import { formatWithPrettier } from './format-prettier.ts'
 
 export async function formatXml(input: string, willConvertToJson = false) {
   if (!willConvertToJson) return formatWithPrettier(input, 'xml')

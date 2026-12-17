@@ -1,6 +1,6 @@
 /// <reference types="node" />
 
-import type { SnippetType } from '../../lib/detect/index.ts'
+import type { SnippetType } from '../../lib/detect/score.ts'
 import { formatSnippet } from '../../lib/format-snippet.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
