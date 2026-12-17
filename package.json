@@ -46,7 +46,8 @@
     "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-syntax-highlighter": "^16.1.2"
+    "react-syntax-highlighter": "^16.1.2",
+    "sql-formatter": "^15.10.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

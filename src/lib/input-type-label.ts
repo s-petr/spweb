@@ -10,6 +10,9 @@ export const inputDataTypes = [
   'php',
   'html',
   'css',
+  'sql',
+  'markdown',
+  'graphql',
   'ai'
 ] as const
 
@@ -42,6 +45,12 @@ export function getInputDataTypeLabel(
       return 'HTML'
     case 'css':
       return 'CSS'
+    case 'sql':
+      return 'SQL'
+    case 'markdown':
+      return 'Markdown'
+    case 'graphql':
+      return 'GraphQL'
     case 'ai':
       return 'AI'
   }

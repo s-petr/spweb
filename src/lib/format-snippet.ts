@@ -5,6 +5,7 @@ import { formatHtml } from './format/format-html.ts'
 import { formatBrokenJson, formatJson } from './format/format-json.ts'
 import { formatPhp } from './format/format-php.ts'
 import { formatWithPrettier } from './format/format-prettier.ts'
+import { formatSql } from './format/format-sql.ts'
 import { formatUrl } from './format/format-url.ts'
 import { formatXml } from './format/format-xml.ts'
 import type { InputDataType } from './input-type-label.ts'
@@ -47,6 +48,9 @@ export async function formatSnippet(
     ts: () => formatWithPrettier(getText(), 'typescript'),
     css: () => formatWithPrettier(getText(), 'css'),
     yaml: () => formatWithPrettier(getText(), 'yaml'),
+    sql: () => formatSql(getText()),
+    markdown: () => formatWithPrettier(getText(), 'markdown'),
+    graphql: () => formatWithPrettier(getText(), 'graphql'),
     url: () => formatUrl(input, willCleanupString, willConvertToJson)
   }
 

@@ -11,7 +11,9 @@ import css from 'react-syntax-highlighter/dist/esm/languages/hljs/css'
 import html from 'react-syntax-highlighter/dist/esm/languages/hljs/htmlbars'
 import js from 'react-syntax-highlighter/dist/esm/languages/hljs/javascript'
 import json from 'react-syntax-highlighter/dist/esm/languages/hljs/json'
+import markdown from 'react-syntax-highlighter/dist/esm/languages/hljs/markdown'
 import php from 'react-syntax-highlighter/dist/esm/languages/hljs/php'
+import sql from 'react-syntax-highlighter/dist/esm/languages/hljs/sql'
 import ts from 'react-syntax-highlighter/dist/esm/languages/hljs/typescript'
 import xml from 'react-syntax-highlighter/dist/esm/languages/hljs/xml'
 import yaml from 'react-syntax-highlighter/dist/esm/languages/hljs/yaml'
@@ -32,6 +34,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { formatSnippet } from '@/lib/format-snippet'
+import graphql from '@/lib/highlight-graphql'
 import {
   getInputDataTypeLabel,
   type InputDataType
@@ -46,6 +49,9 @@ SyntaxHighlighter.registerLanguage('php', php)
 SyntaxHighlighter.registerLanguage('html', html)
 SyntaxHighlighter.registerLanguage('xml', xml)
 SyntaxHighlighter.registerLanguage('css', css)
+SyntaxHighlighter.registerLanguage('sql', sql)
+SyntaxHighlighter.registerLanguage('markdown', markdown)
+SyntaxHighlighter.registerLanguage('graphql', graphql)
 
 const DEBOUNCE_TIME_MS = 300
 
@@ -223,7 +229,7 @@ export default function Formatter() {
           <PageHeading>Universal Code Formatter</PageHeading>
           <CardDescription className='text-sm'>
             Automatically detect and format JS, TS, PHP, HTML, CSS, JSON, XML,
-            YAML and URLs.
+            YAML, SQL, Markdown, GraphQL and URLs.
           </CardDescription>
         </div>
 

@@ -21,6 +21,8 @@ const pluginLoaders = {
   html: () => import('prettier/plugins/html'),
   css: () => import('prettier/plugins/postcss'),
   yaml: () => import('prettier/plugins/yaml'),
+  markdown: () => import('prettier/plugins/markdown'),
+  graphql: () => import('prettier/plugins/graphql'),
   xml: () => import('@prettier/plugin-xml'),
   php: () => import('@prettier/plugin-php/standalone')
 }
@@ -35,6 +37,7 @@ function embeddedFormatter(language: string): FormatterName | undefined {
   if (['scss', 'less', 'less-css', 'postcss'].includes(language)) return 'css'
   if (['vue', 'angular', 'lwc', 'mjml'].includes(language)) return 'html'
   if (language === 'yml') return 'yaml'
+  if (language === 'gql') return 'graphql'
   if (
     /^(?:javascript|js|jsx|node|babel-(?:flow|ts)|json(?:5|c|-stringify)?|__\w+)$/.test(
       language
@@ -45,6 +48,16 @@ function embeddedFormatter(language: string): FormatterName | undefined {
 
 function getPluginNames(formatter: FormatterName, input: string) {
   const plugins = new Set<PluginName>([formatter])
+
+  if (formatter === 'markdown') {
+    if (/^---\s/.test(input)) plugins.add('yaml')
+    for (const [, language] of input.matchAll(
+      /^ {0,3}(?:`{3,}|~{3,})[ \t]*([\w-]+)/gm
+    )) {
+      const embedded = embeddedFormatter(language.toLowerCase())
+      if (embedded) plugins.add(embedded)
+    }
+  }
 
   if (formatter === 'xml') {
     for (const match of input.matchAll(
@@ -58,6 +71,7 @@ function getPluginNames(formatter: FormatterName, input: string) {
   const canEmbedTemplates =
     plugins.has('babel') || plugins.has('typescript') || plugins.has('html')
   if (canEmbedTemplates && input.includes('`')) {
+    if (/\b(?:gql|graphql)\b/i.test(input)) plugins.add('graphql')
     if (/\b(?:html|template)\b/i.test(input)) plugins.add('html')
     if (
       /\b(?:css|styled|styles|keyframes|createGlobalStyle|injectGlobal|extend)\b/i.test(
