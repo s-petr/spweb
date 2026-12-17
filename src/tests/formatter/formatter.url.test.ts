@@ -10,6 +10,12 @@ testRejection('url', 'json-valid', '{"id":1}')
 
 testDetection(
   'url',
+  'a URL with an empty key and a trailing separator',
+  'https://test.com/transaction/index?page=0&brand_id[]=&=&range=&toggle_include=1&toggle_include=1&'
+)
+
+testDetection(
+  'url',
   'bare parameters resembling JavaScript assignments',
   'a=1&b=2'
 )

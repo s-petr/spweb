@@ -6,9 +6,19 @@ export function detectUrl(input: string, willCleanupString = false) {
   const { url, query, hasQuestionMark } = splitQuery(input, willCleanupString)
   if (!query.includes('=') || /[\r\n<>"`]/.test(query)) return 0
 
-  const pairs = query.split('&')
-  if (!pairs.every((pair) => /^[\w.%+~[\]-]+=(?!=)/.test(pair))) return 0
+  const querySplit = query.split('&')
+  const queryParams =
+    url || hasQuestionMark
+      ? querySplit.filter(
+          (queryParam) => queryParam !== '' && !queryParam.startsWith('=')
+        )
+      : querySplit
+  if (!queryParams.length) return 0
+  if (
+    !queryParams.every((queryParam) => /^[\w.%+~[\]-]+=(?!=)/.test(queryParam))
+  )
+    return 0
   if (url || hasQuestionMark) return 98
-  if (pairs.length > 1 || /%[\da-f]{2}/i.test(query)) return 90
+  if (queryParams.length > 1 || /%[\da-f]{2}/i.test(query)) return 90
   return 40
 }
