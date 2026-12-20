@@ -11,38 +11,40 @@ export default function Home() {
 
         <section className='flex max-w-200 flex-col gap-8 text-justify text-lg'>
           <p>
-            I am a Web Developer specializing in Fintech with over 6 years of
-            experience building, testing and maintaining online payment systems.
-            With a proven track record of resolving complex technical
-            challenges, I have played key roles in product development, project
-            management and technical support.
+            I am a software engineer with over seven years of experience in
+            fintech and online payments. My work spans web development, payment
+            integrations and product ownership. I've built checkout interfaces
+            for international merchants, developed internal tools for
+            engineering and QA teams, and worked on the integration of hundreds
+            of payment methods.
           </p>
 
           <p>
-            Building full-stack web applications is my primary focus. I enjoy
-            experimenting with new tech stacks and staying up-to-date with the
-            latest web technologies, tools, and design patterns. The JavaScript
-            and TypeScript ecosystem is my area of expertise. I am also
-            proficient in languages like Go for back-end development and PHP for
-            supporting legacy systems.
+            I specialize in the JavaScript and TypeScript ecosystem, primarily
+            working with React and Node.js. I also enjoy working with Go for
+            backend development and have experience maintaining PHP
+            applications. I'm particularly interested in developer tooling,
+            automation and AI-assisted software development. I regularly
+            experiment with coding agents and explore ways to make them more
+            effective at solving real engineering problems.
           </p>
 
           <p>
-            Simplicity and freedom are the core principles that guide my
-            personal philosophy. I prefer using simple, open-source, and
-            self-hosted solutions. I steer clear of unnecessary complexity and
-            avoid an over-reliance on proprietary third-party services. My goal
-            is to create products that solve problems efficiently. I want to
-            write code that is easy to understand, maintain, and reuse.
+            Simplicity and freedom are central to my personal philosophy. I
+            prefer open-source software, self-hosted infrastructure and
+            solutions that minimize reliance on proprietary services. I value
+            straightforward architecture, minimal dependencies and code that is
+            easy to understand, maintain and reuse. I enjoy finding simple
+            solutions to complicated problems.
           </p>
 
           <p>
-            Having completed my university education in the United Kingdom, I am
-            bilingual in English and Russian. My professional experience spans
-            multiple industries such as chemistry, data analytics and online
-            payments. I am a second-generation immigrant with roots in Russia
-            and Ukraine who has lived and worked in multiple cities across
-            Western Europe, currently based in Cyprus.
+            I hold a Master's degree in Chemistry from the University of Oxford
+            and an MBA from the Cyprus Institute of Marketing. My professional
+            background spans chemistry, data analytics and financial technology.
+            I'm bilingual in English and Russian, a second-generation immigrant
+            with roots in Russia and Ukraine, and have lived and worked in
+            several cities across Western Europe, currently based in Cyprus.
           </p>
         </section>
       </CardContent>

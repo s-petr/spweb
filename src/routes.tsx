@@ -10,7 +10,6 @@ import Home from '@/pages/home'
 import NotFound from '@/pages/not-found'
 import RootLayout from '@/root-layout'
 import BulkLinks from './pages/bulk-links'
-import Learning from './pages/learning'
 
 const rootRoute = createRootRoute({
   component: RootLayout,
@@ -21,12 +20,6 @@ const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   component: Home
-})
-
-const learningRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/learning',
-  component: Learning
 })
 
 const formatterRoute = createRoute({
@@ -55,7 +48,6 @@ const bulkLinkRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   homeRoute,
-  learningRoute,
   formatterRoute,
   timestampRoute,
   bulkLinkRoute

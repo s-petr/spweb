@@ -59,21 +59,7 @@ export default function Navigation() {
             <MenuIcon />
           </NavigationMenuTrigger>
           <NavigationMenuContent className='border-none'>
-            <ul className='grid gap-3 p-4 md:w-100 lg:w-125 lg:grid-cols-[.75fr_1fr]'>
-              <li className='row-span-3'>
-                <NavigationMenuLink asChild aria-label='Learning Resources'>
-                  <Link
-                    className='flex size-full flex-col justify-end rounded-md bg-linear-to-b from-muted/75 to-card p-6 no-underline outline-hidden select-none focus:shadow-md'
-                    to='/learning'>
-                    <div className='mt-4 mb-2 text-lg font-medium'>
-                      Learning Resources
-                    </div>
-                    <p className='text-sm leading-tight text-muted-foreground'>
-                      Collection of links to courses and tutorials
-                    </p>
-                  </Link>
-                </NavigationMenuLink>
-              </li>
+            <ul className='grid gap-3 p-4 md:w-100'>
               <MenuItem to='/formatter' title='Code Formatter'>
                 Automatically detect and format JS/TS, HTML, CSS, JSON, XML and
                 URLs
