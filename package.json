@@ -42,7 +42,7 @@
     "dayjs": "^1.11.23",
     "fast-xml-parser": "^5.12.1",
     "jsonrepair": "^3.15.0",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.95.0",
     "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -63,7 +63,7 @@
     "tailwindcss": "^4.3.5",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "zod-validation-error": "^5.0.1"
   }
 }
