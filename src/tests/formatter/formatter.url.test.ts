@@ -1,4 +1,7 @@
+import { formatUrl } from '../../lib/format/format-url.ts'
 import { testDetection, testRejection } from './helpers.ts'
+import assert from 'node:assert/strict'
+import test from 'node:test'
 
 testDetection(
   'url',
@@ -7,6 +10,13 @@ testDetection(
 )
 
 testRejection('url', 'json-valid', '{"id":1}')
+
+test('url rejects inputs without valid parameters in text and JSON modes', () => {
+  for (const input of ['plain text', 'https://example.com/', '?flag&=value']) {
+    assert.throws(() => formatUrl(input), /Invalid URL parameters/)
+    assert.throws(() => formatUrl(input, false, true), /Invalid URL parameters/)
+  }
+})
 
 testDetection(
   'url',

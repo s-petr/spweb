@@ -34,6 +34,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { formatSnippet } from '@/lib/format-snippet'
+import { FormatterTimer } from '@/lib/formatter-timer'
 import graphql from '@/lib/highlight-graphql'
 import {
   getInputDataTypeLabel,
@@ -90,7 +91,8 @@ export default function Formatter() {
     setShowLoadingSpinner(true)
 
     try {
-      const startTime = performance.now()
+      const formatterTimer = new FormatterTimer(input)
+      formatterTimer.start()
       const res = await fetch(import.meta.env.VITE_AI_FORMATTER_URL, {
         method: 'POST',
         headers: { 'content-type': 'text/plain' },
@@ -109,15 +111,11 @@ export default function Formatter() {
       if (!data || !data.length)
         throw new Error('Invalid or empty data in response.')
 
-      const elapsedSeconds = (performance.now() - startTime) / 1000
-      const charactersPerSecond = Math.round(input.length / elapsedSeconds)
-
+      formatterTimer.end()
+      formatterTimer.print()
       setStatus('done')
       setInputDataType('ai')
       setOutput(data)
-      console.log(
-        `Formatted ${input.length} characters in ${elapsedSeconds.toFixed(2)} seconds (${charactersPerSecond} characters per second)`
-      )
     } catch (error) {
       if (signal.aborted) return
       if (error instanceof Error) {

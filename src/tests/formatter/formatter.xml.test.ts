@@ -1,4 +1,7 @@
+import { formatXml } from '../../lib/format/format-xml.ts'
 import { testDetection, testRejection } from './helpers.ts'
+import assert from 'node:assert/strict'
+import test from 'node:test'
 
 testDetection(
   'xml',
@@ -7,6 +10,11 @@ testDetection(
 )
 
 testRejection('xml', 'json-valid', '{"id":1}')
+
+test('XML rejects plain text before formatting or converting to JSON', async () => {
+  await assert.rejects(formatXml('plain text'), /Not valid XML/)
+  await assert.rejects(formatXml('plain text', true), /Not valid XML/)
+})
 
 testDetection(
   'xml',

@@ -1,5 +1,11 @@
+export function stripLeadingSqlComments(input: string) {
+  return input
+    .trimStart()
+    .replace(/^(?:--[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)+/, '')
+}
+
 export function detectSql(input: string) {
-  const start = input.replace(/^(?:--[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)+/, '')
+  const start = stripLeadingSqlComments(input)
   if (/^select(?=\s|\*)/i.test(start)) {
     if (/\bfrom\s+\S/i.test(start)) return 95
     if (/^select\s*(?:[\d*'"(]|\w+\s*[(,;]|current_\w+)/i.test(start)) return 85

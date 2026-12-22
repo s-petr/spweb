@@ -14,6 +14,6 @@ Serverless function designed to be deployed to Cloudflare workers
 
 Run `bun run test:ai` from the project root with `VITE_AI_FORMATTER_URL` set in `.env` or the environment. Each run sends [test-unformatted.txt](test-unformatted.txt) to the live formatter in one POST request.
 
-The test prints numbered differences between [test-formatted.txt](test-formatted.txt) (`-`) and the response (`+`). It passes at **95% similarity or higher**. Each inserted, deleted or substituted character counts as one edit. The score is `100 × (1 − edits / longer text length)`. Whitespace counts, with CRLF normalized to LF.
+The test prints numbered differences between [test-formatted.txt](test-formatted.txt) (`-`) and the response (`+`). It uses Levenshtein distance to calculate the similarity percentage and passes at **95% similarity or higher**. After the similarity score, it reports the input length, elapsed request time and characters per second.
 
 The expected output shows one acceptable layout. Check that the formatter preserves values, order, repeated records, intentional errors and significant whitespace. It should decode readable escapes, keep embedded instructions as text and include the final batch.

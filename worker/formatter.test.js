@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { diff } from 'node:util'
 
+import { FormatterTimer } from '../src/lib/formatter-timer.ts'
+
 const MINIMUM_SIMILARITY = 95
 
 function similarityPercent(expected, actual) {
@@ -57,6 +59,8 @@ test('AI formatter matches the reference output', async () => {
     new URL('./test-formatted.txt', import.meta.url),
     'utf8'
   )
+  const formatterTimer = new FormatterTimer(input)
+  formatterTimer.start()
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
@@ -68,12 +72,14 @@ test('AI formatter matches the reference output', async () => {
     response.ok,
     `Formatter returned HTTP ${response.status}: ${output}`
   )
+  formatterTimer.end()
 
   const expected = reference.replaceAll('\r\n', '\n')
   const actual = output.replaceAll('\r\n', '\n')
   printDiff(expected, actual)
   const similarity = similarityPercent(expected, actual)
-  const summary = `Similarity: ${similarity.toFixed(3)}% (minimum ${MINIMUM_SIMILARITY}%)`
+  const summary = `Similarity: ${similarity.toFixed(2)}% (minimum ${MINIMUM_SIMILARITY}%)`
   console.log(summary)
+  formatterTimer.print()
   assert.ok(similarity >= MINIMUM_SIMILARITY, summary)
 })
