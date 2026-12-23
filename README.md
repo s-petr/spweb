@@ -33,6 +33,7 @@ Install the locked dependencies with `bun install --frozen-lockfile`.
 - `bun run lint` type-checks the app and Vite configuration, then runs Biome's lint rules on `src`.
 - `bun run pretty` formats `src` in place, organizes imports, removes unused imports, and sorts Tailwind classes using the theme in `src/styles.css`.
 - `bun run build` runs lint and creates the production bundle.
-- `npm run test:formatter` runs the local formatter tests.
+- `bun run test:formatter` runs the local formatter tests.
+- `bun run test:ai` runs the AI formatter test. Environment variable `VITE_AI_FORMATTER_URL` must be set.
 
 Source formatting and lint rules live in `biome.json`. The React Compiler still runs during the Vite build. Some previous ESLint checks, including compiler-specific diagnostics and the custom JSX prop ordering, have no direct Biome equivalent.

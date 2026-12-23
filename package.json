@@ -18,9 +18,9 @@
     "build": "npm run lint && vite build",
     "preview": "vite preview",
     "test:ai": "node --env-file-if-exists=.env worker/formatter.test.js",
-    "test:formatter": "node --test --experimental-test-isolation=none \"src/tests/formatter/*.test.ts\"",
+    "test:formatter": "node --test --test-isolation=none \"src/tests/formatter/*.test.ts\"",
     "lint": "tsc -b && biome lint src",
-    "pretty": "biome check --write --unsafe --only=organizeImports --only=noUnusedImports --only=useTailwindSortedClasses src vite.config.ts"
+    "pretty": "biome check --write --unsafe --only=organizeImports --only=noUnusedImports --only=useTailwindSortedClasses src worker vite.config.ts"
   },
   "dependencies": {
     "@prettier/plugin-php": "^0.26.0",
@@ -50,7 +50,7 @@
     "sql-formatter": "^15.10.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",

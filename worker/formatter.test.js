@@ -1,9 +1,8 @@
+import { FormatterTimer } from '../src/lib/formatter-timer.ts'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { diff } from 'node:util'
-
-import { FormatterTimer } from '../src/lib/formatter-timer.ts'
 
 const MINIMUM_SIMILARITY = 95
 
@@ -11,7 +10,7 @@ function similarityPercent(expected, actual) {
   if (expected === actual) return 100
 
   const a = [...expected]
-  const b = [...actual]  
+  const b = [...actual]
   const row = Array.from({ length: a.length + 1 }, (_, i) => i)
   for (let j = 1; j <= b.length; j++) {
     let diagonal = row[0]
